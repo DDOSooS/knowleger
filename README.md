@@ -9,7 +9,7 @@ Students scan a QR code, wait in a lobby until the admin accepts them, and answe
 - Admin web app with email and password sign-in: a live overview of the game, a QR code, and a waiting room (**Accept**, **Reject**, **Accept all**, **Auto-accept**)
 - Statistics: accuracy, participation, and answer time; a player × question matrix; each question's answer breakdown; a saved report (with CSV) for every finished game
 - **Present** mode for the projector, or a separate stage window for a second screen
-- 40 seconds per question; the question ends early when everyone has answered
+- 40 seconds per question; players can change their answer until the time is up, and only learn whether it was right at the end
 - A personal reaction screen on every phone after each question
 - Top 3 leaderboard between questions, final podium with confetti
 - Quizzes: built-in `.json` files, plus a library to create, edit, duplicate, and delete quizzes in the dashboard (import and export `.json` in Dev tools)

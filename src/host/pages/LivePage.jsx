@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Countdown from "../../components/Countdown.jsx";
 import Switch from "../../components/Switch.jsx";
-import { formatNumber, timeOfDay } from "../../lib/format.js";
+import { formatNumber, plural, timeOfDay } from "../../lib/format.js";
 import Link from "../Link.jsx";
 import Stage from "../stage/Stage.jsx";
 import WaitingRoom from "../WaitingRoom.jsx";
@@ -38,14 +38,14 @@ function NowStrip({ view }) {
         <div className="flex items-baseline justify-between text-sm">
           <span className="font-bold">{phaseLabel(view)}</span>
           <span className="text-night-300 tabular-nums">
-            {view.q} of {view.total} questions
+            {view.q} of {plural(view.total, "question")}
           </span>
         </div>
         <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-night-700">
           <div className="h-full rounded-full bg-leaf-400 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${progress * 100}%` }} />
         </div>
       </div>
-      {view.phase === "question" ? (
+      {view.phase === "question" && (
         <div>
           <div className="flex items-baseline justify-between text-sm">
             <span className="font-bold tabular-nums">
@@ -59,7 +59,11 @@ function NowStrip({ view }) {
             <div className="h-full rounded-full bg-amber-300 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${answered * 100}%` }} />
           </div>
         </div>
-      ) : (
+      )}
+      {view.phase === "question" && view.playerCount > 0 && view.answeredCount >= view.playerCount && (
+        <p className="text-sm text-leaf-300 md:col-span-2">Everyone has answered. They can still change their answer until the time is up, or press End timer to show the answer now.</p>
+      )}
+      {view.phase !== "question" && (
         <p className="self-center text-sm text-night-300">
           {view.phase === "reveal" && view.reveal
             ? `${formatNumber(view.reveal.counts.reduce((a, b) => a + b, 0))} answers to question ${view.q}.`
@@ -114,7 +118,7 @@ export default function LivePage({ view, stats, act, busy, onPresent }) {
           <h1 className="mt-3 text-3xl font-black text-balance">{view.quizTitle}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
             {quiz && <span className={CHIP}>{quiz.builtIn ? "Built-in" : "Your quiz"}</span>}
-            <span className={CHIP}>{view.total} questions</span>
+            <span className={CHIP}>{plural(view.total, "question")}</span>
             <span className={CHIP}>{view.seconds} s per question</span>
             {!lobby && stats?.startedAt && <span className={CHIP}>Started {timeOfDay(stats.startedAt)}</span>}
             {lobby && (

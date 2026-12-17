@@ -35,7 +35,7 @@ The top bar shows the Knowlers rings and the player's name, then pills with `Que
 | P3 | Not accepted | `me.status = rejected` | "The host didn't accept this name." **Try another name** clears the `pid` and returns to P1 |
 | P4 | Lobby | Accepted, phase `lobby` | The player's avatar in a green ring, "You're in, Amina!", "Look at the big screen." |
 | P5 | Get ready | Phase `get_ready` | "Get ready! The first question is coming…" and a countdown ring (5…1) |
-| P6 | Question | Phase `question` | Section chip, countdown pill (green, red under 10 s), progress bar, question, code block, 4 big answer buttons. After a tap, the chosen button gets a white ring, the others fade, and "Answer locked" appears in green |
+| P6 | Question | Phase `question` | Section chip, countdown pill (green, red under 10 s), progress bar, question, code block, 4 big answer buttons. After a tap, the chosen button gets a white ring, the others dim but can still be tapped to change the answer, and "Answer saved. Tap another one to change it." appears in green. Nothing says whether the answer is right until the reveal. When the time is up, the buttons lock: "Time's up. Wait for the answer…" |
 | P7 | Reaction | Phase `reveal` | Full-screen color and emoji (below), title, a random caption, then "Correct answer: B. 55 · You are 6th." |
 | P8 | Top 3 | Phase `top3` | The top 3 as a list (avatar, name, score, place circle; own row green with "(me)"), then "You are 7th with 2,140 points." and a "Next: question 4 of 15" pill |
 | P9 | Final | Phase `podium` | "Champion!" / "On the podium!" / "You finished 7th", score and place; a podium of circle avatars (1st larger, in a green ring; silver and bronze rings) with place badges and scores; the top 3 list; confetti for the top 3 |

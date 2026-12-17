@@ -55,18 +55,19 @@ export async function readPlayerState(pid) {
   return { game, player, answered };
 }
 
-// POST /api/answer: one command to read, then HSETNX, then the answered marker.
+// POST /api/answer: one MGET to read (with the player's current answer marker), then
+// one pipelined request: HSET (a new answer replaces the earlier one) and the marker.
 export async function readForAnswer(pid) {
-  const [game, player] = await redis().mget(keys.game(), keys.player(pid));
-  return { game, player };
+  const [game, player, answered] = await redis().mget(keys.game(), keys.player(pid), keys.answered(pid));
+  return { game, player, answered };
 }
 
-export async function saveAnswer(q, pid, answer) {
-  return (await redis().hsetnx(keys.answers(q), pid, answer)) === 1;
-}
-
-export async function markAnswered(pid, marker) {
-  await redis().set(keys.answered(pid), marker, EX);
+export async function saveAnswer(q, pid, answer, marker) {
+  await redis()
+    .pipeline()
+    .hset(keys.answers(q), { [pid]: answer })
+    .set(keys.answered(pid), marker, EX)
+    .exec();
 }
 
 // POST /api/join

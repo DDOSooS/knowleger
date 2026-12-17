@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { request } from "../lib/api.js";
-import { formatNumber } from "../lib/format.js";
+import { plural } from "../lib/format.js";
 import { validateQuestions } from "../../shared/validateQuestions.js";
 import { TEMPLATE_FILE, quizToFile } from "../../shared/quizFile.js";
 import { FIELD, LABEL, PANEL, PRIMARY, SECONDARY } from "./buttons.js";
@@ -124,7 +124,7 @@ export default function DevTools({ view, token, onChanged }) {
             <ul className="mt-1 space-y-0.5">
               {preview.quizzes.map((q) => (
                 <li key={q.id}>
-                  {q.title} · {formatNumber(q.count)} questions
+                  {q.title} · {plural(q.count, "question")}
                   {q.note && <span className="text-amber-200"> ({q.note})</span>}
                 </li>
               ))}

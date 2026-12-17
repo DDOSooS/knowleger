@@ -23,8 +23,8 @@ export default function PodiumStage({ view }) {
         className="animate-fade-up rounded-full bg-night-850 px-[1.6cqw] py-[0.6cqw] text-[1.4cqw] font-semibold text-night-300 ring-1 ring-white/5 motion-reduce:animate-none"
         style={later}
       >
-        <span className="text-white tabular-nums">{formatNumber(view.playerCount)}</span> players ·{" "}
-        <span className="text-white tabular-nums">{view.total}</span> questions
+        <span className="text-white tabular-nums">{formatNumber(view.playerCount)}</span> {view.playerCount === 1 ? "player" : "players"} ·{" "}
+        <span className="text-white tabular-nums">{view.total}</span> {view.total === 1 ? "question" : "questions"}
       </p>
       {rest.length > 0 && (
         <ol className="w-full max-w-[64cqw] animate-fade-up space-y-[0.6cqw] motion-reduce:animate-none" style={later} aria-label="Places 4 to 10">

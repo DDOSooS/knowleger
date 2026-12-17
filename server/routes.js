@@ -253,7 +253,7 @@ async function answer(request) {
   const notAccepted = new HttpError(403, "not_accepted", "The host hasn't let you in yet.");
   if (typeof pid !== "string" || !PID.test(pid)) throw notAccepted;
 
-  const { game, player } = await store.readForAnswer(pid);
+  const { game, player, answered } = await store.readForAnswer(pid);
   const now = Date.now();
   if (!player || player.status !== "accepted") throw notAccepted;
   if (!game || game.phase !== "question" || game.q !== q || now > game.deadline + ANSWER_GRACE_MS) {
@@ -263,10 +263,10 @@ async function answer(request) {
     throw new HttpError(409, "too_late", "You joined during this question. Wait for the next one.");
   }
 
-  // HSETNX: the first answer counts; a second one is ignored.
-  if (await store.saveAnswer(game.q, pid, { choice, at: now })) {
-    await store.markAnswered(pid, { startedAt: game.startedAt, choice });
-  }
+  // Players can change their answer until the deadline: the latest one counts, and its
+  // time sets the speed points. The same answer again keeps the earlier time.
+  if (answered?.startedAt === game.startedAt && answered.choice === choice) return json(200, { ok: true });
+  await store.saveAnswer(game.q, pid, { choice, at: now }, { startedAt: game.startedAt, choice });
   return json(200, { ok: true });
 }
 

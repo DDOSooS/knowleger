@@ -1,14 +1,17 @@
 import { LETTERS } from "../lib/format.js";
 import { OPTION_STYLES } from "./optionStyles.js";
 
-// A big answer button on the phone. `state`: "idle", "chosen" or "faded".
+// A big answer button on the phone. `state`: "idle", "chosen", "other" (another answer
+// is chosen; this one can still be picked instead) or "faded" (time is up).
 export default function OptionButton({ index, text, mono = false, state = "idle", disabled = false, onClick }) {
   const look =
     state === "chosen"
       ? "ring-4 ring-white ring-offset-2 ring-offset-night-950 scale-[1.02]"
       : state === "faded"
         ? "opacity-35"
-        : "active:scale-[0.97]";
+        : state === "other"
+          ? "opacity-60 active:scale-[0.97]"
+          : "active:scale-[0.97]";
   return (
     <button
       type="button"

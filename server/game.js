@@ -129,18 +129,15 @@ export function top3(players) {
 
 // ---------------------------------------------------------------- tick
 
-export function everyoneAnswered(game, players, answers) {
-  const eligible = players.filter((p) => isEligible(p, game.q));
-  return eligible.length > 0 && eligible.every((p) => answers[p.pid] !== undefined);
-}
-
-// True when tick() would change the phase. Cheap: needs only answer pids, not choices.
-export function isDue(game, now, { players = [], answers = {} } = {}) {
+// True when tick() would change the phase. A question always runs to its deadline,
+// even when everyone has answered, because players can change their answer until then
+// (the host can still end it early with `next`).
+export function isDue(game, now) {
   switch (game.phase) {
     case "get_ready":
       return now >= game.phaseEndsAt;
     case "question":
-      return now >= game.deadline + ANSWER_GRACE_MS + SETTLE_MS || everyoneAnswered(game, players, answers);
+      return now >= game.deadline + ANSWER_GRACE_MS + SETTLE_MS;
     case "reveal":
       return now >= game.phaseEndsAt;
     case "top3":
@@ -188,7 +185,7 @@ export function tick(game, now, { quiz = null, players = [], answers = {}, comma
       throw new GameError("unknown_action", `Unknown command "${command}".`, 400);
   }
 
-  if (!isDue(game, now, { players, answers })) return unchanged;
+  if (!isDue(game, now)) return unchanged;
 
   switch (game.phase) {
     case "get_ready":
@@ -286,9 +283,9 @@ function afterReveal(game, now) {
 
 // What the dashboard poll should fix up besides the phase: pending players while
 // Auto-accept is on (a join can race with the switch), and a stale acceptedCount.
-export function needsAdvance(game, now, { players = [], answers = {} } = {}) {
+export function needsAdvance(game, now, { players = [] } = {}) {
   return (
-    isDue(game, now, { players, answers }) ||
+    isDue(game, now) ||
     (game.autoAccept && players.some((p) => p.status === "pending")) ||
     game.acceptedCount !== countAccepted(players)
   );

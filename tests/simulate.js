@@ -9,8 +9,8 @@
 //
 // It imports a copy of the quiz with a shorter timer, joins and accepts the players,
 // starts the quiz, and plays it: every player polls each second and answers at a
-// random time (right about 60% of the time); a virtual admin polls each second and
-// clicks Next on the top 3. Then it checks the results against its own answer log.
+// random time (right about 60% of the time), and about a third change their answer
+// once; a virtual admin polls each second and clicks Next on the top 3. Then it checks the results against its own answer log.
 // It finishes by removing the players and deleting its copy of the quiz.
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -142,6 +142,7 @@ await action("start");
 // ------------------------------------------------------------------ play
 
 let finished = false;
+let changes = 0;
 
 async function playerLoop(p) {
   await sleep(Math.random() * 1000);
@@ -160,6 +161,18 @@ async function playerLoop(p) {
         const r = await call("POST", "answer", { pid: p.pid, q: s.q, choice });
         p.log.set(s.q, { choice, correct: choice === item.answer, accepted: r.ok, at: r.body.serverNow, startedAt: s.startedAt });
         p.planned = null;
+        // About a third of the players change their mind once, before the time is up.
+        // The latest answer counts, with its own time.
+        const left = s.startedAt + SECONDS * 1000 - (r.body.serverNow ?? Infinity);
+        if (r.ok && left > 500 && Math.random() < 0.3) {
+          await sleep(Math.random() * (left - 400));
+          const other = [0, 1, 2, 3].filter((c) => c !== choice)[Math.floor(Math.random() * 3)];
+          const r2 = await call("POST", "answer", { pid: p.pid, q: s.q, choice: other });
+          if (r2.ok) {
+            p.log.set(s.q, { choice: other, correct: other === item.answer, accepted: true, at: r2.body.serverNow, startedAt: s.startedAt });
+            changes += 1;
+          }
+        }
       }, Math.max(0, delay));
     }
     if (s.phase === "reveal" && s.me?.last?.q === s.q) p.seen.set(s.q, s.me.last);
@@ -250,6 +263,7 @@ console.log("\nResults");
 console.log(`  Requests sent:   ${stats.requests}`);
 console.log(`  Errors:          ${stats.errors.length}${stats.errors.length ? `\n    ${[...new Set(stats.errors)].slice(0, 10).join("\n    ")}` : ""}`);
 console.log(`  too_late (ok):   ${stats.tooLate}`);
+console.log(`  Answer changes:  ${changes}`);
 console.log(`  p95 response:    ${Math.round(p95)} ms`);
 console.log(`  Final top 3:     ${finalView.top3.map((r) => `${r.rank}. ${r.name} ${r.score}`).join(" · ")}`);
 console.log(`  Ranking check:   ${problems.length === 0 ? "matches the answer log" : `${problems.length} problems`}`);

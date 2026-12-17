@@ -1,4 +1,4 @@
-import { duration, formatNumber, percent } from "../../lib/format.js";
+import { duration, formatNumber, percent, plural } from "../../lib/format.js";
 import { quizKpis } from "../../../shared/kpis.js";
 
 // The quiz KPIs from the question records, plus the player count.
@@ -11,7 +11,7 @@ export function gameKpis(questions, { players, waiting = 0, total }) {
     {
       label: "Answers",
       value: formatNumber(k.answers),
-      hint: expected ? `of ${formatNumber(expected)} expected · ${k.questions} of ${total} questions` : `${k.questions} of ${total} questions`,
+      hint: expected ? `of ${formatNumber(expected)} expected · ${k.questions} of ${plural(total, "question")}` : `${k.questions} of ${plural(total, "question")}`,
     },
     { label: "Avg answer time", value: duration(k.avgMs), hint: "Time to pick an answer" },
     { label: "Players", value: formatNumber(players), hint: waiting > 0 ? `${waiting} waiting to join` : "Accepted players" },

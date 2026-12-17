@@ -93,7 +93,7 @@ Called every second by each phone. Returns the public game state plus the player
 - `reveal` is set only in `reveal` (otherwise `null`).
 - `top3` is filled in `reveal`, `top3`, and `podium` (otherwise `[]`).
 - `startedAt` and `deadline` belong to the current question. `phaseEndsAt` is when the current timed phase ends: the get-ready countdown, the question deadline, the reveal pause, or the auto-advance on the top 3 (`null` when the phase waits for the admin).
-- `me.answeredThisQuestion` and `me.choice` let a phone that was refreshed show "Answer locked" with the right button.
+- `me.answeredThisQuestion` and `me.choice` are the player's current answer, so a phone that was refreshed shows the right button selected. They never say whether it is right: that comes only in `me.last` at the reveal.
 - `me.fromQ` is the first question the player can answer. A player accepted during a game starts at the next question, so the phone shows "You'll play from the next question" while `me.fromQ > q`.
 - `me` is `null` if the `pid` is unknown (for example, after the admin removed the player). The phone then returns to the Join screen.
 - The phone picks its reaction from `me.last` when `me.last.q === q`: correct → 🔥, wrong → 🤦 "Bruh.", missing → 😴.
@@ -114,7 +114,7 @@ Called every second by each phone. Returns the public game state plus the player
 | `too_late` | 409 | Phase is not `question`, `q` doesn't match, the deadline passed (500 ms grace), or the player was accepted during this question |
 | `bad_choice` | 400 | `choice` is not 0 to 3 |
 
-A second answer to the same question returns `200` and is ignored.
+A player can change their answer until the deadline (500 ms grace): each new choice replaces the earlier one, and the latest answer counts, with its own time for the speed points. Sending the same choice again returns `200` and keeps the earlier time. The response never says whether the answer is right; phones learn that at the reveal.
 
 ## Admin sign-in
 

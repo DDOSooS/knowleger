@@ -1,7 +1,7 @@
 import Avatar from "../../components/Avatar.jsx";
 import { LogoMark } from "../../components/Logo.jsx";
 import QrCode from "../../components/QrCode.jsx";
-import { formatNumber } from "../../lib/format.js";
+import { formatNumber, plural } from "../../lib/format.js";
 
 // H1: QR code, join address, and the accepted players.
 export default function LobbyStage({ view }) {
@@ -31,7 +31,7 @@ export default function LobbyStage({ view }) {
           </span>
           {quiz && (
             <span className="rounded-full bg-night-800 px-[1.4cqw] py-[0.5cqw] text-[1.4cqw] font-semibold text-night-200 tabular-nums">
-              {quiz.count} questions · {quiz.seconds} s each
+              {plural(quiz.count, "question")} · {quiz.seconds} s each
             </span>
           )}
         </div>

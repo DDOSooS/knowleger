@@ -136,11 +136,13 @@ describe("API against a running server", () => {
     expect((await upload(testBank)).status).toBe(200);
   });
 
-  it("ignores a second answer to the same question", async () => {
-    expect((await call("POST", "answer", { pid: alice.pid, q: 1, choice: 1 })).status).toBe(200);
+  it("lets a player change their answer before the deadline", async () => {
     expect((await call("POST", "answer", { pid: alice.pid, q: 1, choice: 2 })).status).toBe(200);
-    const me = (await call("GET", `state?pid=${alice.pid}`)).body.me;
-    expect(me).toMatchObject({ answeredThisQuestion: true, choice: 1 });
+    expect((await call("GET", `state?pid=${alice.pid}`)).body.me).toMatchObject({ answeredThisQuestion: true, choice: 2 });
+    expect((await call("POST", "answer", { pid: alice.pid, q: 1, choice: 1 })).status).toBe(200);
+    const res = (await call("GET", `state?pid=${alice.pid}`)).body;
+    expect(res).toMatchObject({ phase: "question", me: { answeredThisQuestion: true, choice: 1 } });
+    expect(JSON.stringify(res)).not.toMatch(/correctIndex|"correct"/);
   });
 
   it("refuses an answer after deadline + 500 ms", async () => {

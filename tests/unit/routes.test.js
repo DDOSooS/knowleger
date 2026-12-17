@@ -294,21 +294,28 @@ describe("playing", () => {
     expect((await state(pid)).body.reveal.correctIndex).toBe(answerOf(1));
   });
 
-  it("keeps the first answer and ignores a second one", async () => {
+  it("lets a player change their answer until the deadline: the latest one and its time count", async () => {
     const [amina] = await seat("amina", "sara");
-    await startQuiz();
+    const { deadline } = await startQuiz();
+    const wrong = (answerOf(1) + 1) % 4;
     at(6000);
-    expect((await answer(amina, 1, answerOf(1))).body.ok).toBe(true);
-    at(7000);
-    expect((await answer(amina, 1, (answerOf(1) + 1) % 4)).status).toBe(200);
+    expect((await answer(amina, 1, wrong)).body.ok).toBe(true);
+    expect((await state(amina)).body.me).toMatchObject({ answeredThisQuestion: true, choice: wrong });
+    at(8000);
+    expect((await answer(amina, 1, answerOf(1))).status).toBe(200);
+    at(9000);
+    expect((await answer(amina, 1, answerOf(1))).status).toBe(200); // the same answer again keeps the 8 s time
+    expect((await state(amina)).body.me).toMatchObject({ answeredThisQuestion: true, choice: answerOf(1) });
+    expect((await host()).body).toMatchObject({ phase: "question", answeredCount: 1 });
 
-    const me = (await state(amina)).body.me;
-    expect(me).toMatchObject({ answeredThisQuestion: true, choice: answerOf(1) });
-    expect((await host()).body.answeredCount).toBe(1);
+    vi.setSystemTime(deadline + 501);
+    expect((await answer(amina, 1, wrong)).body.code).toBe("too_late");
 
-    await action("next");
+    vi.setSystemTime(deadline + 1000);
+    expect((await host()).body.phase).toBe("reveal");
     const after = (await state(amina)).body;
-    expect(after.me.last).toEqual({ q: 1, choice: answerOf(1), correct: true, points: 988 });
+    // 3 s after the start: round(500 + 500 × (1 − 3/40)) = 963
+    expect(after.me.last).toEqual({ q: 1, choice: answerOf(1), correct: true, points: 963 });
     expect(after.reveal.counts.reduce((a, b) => a + b)).toBe(1);
   });
 
@@ -335,15 +342,27 @@ describe("playing", () => {
     expect((await state(pid)).body.me.last).toMatchObject({ correct: true, points: 500 });
   });
 
-  it("ends a question early when every accepted player has answered", async () => {
+  it("keeps a question open until the deadline even when everyone has answered", async () => {
     const [a, b] = await seat("amina", "sara");
-    await join("pending-pete");
-    await startQuiz();
+    const { deadline } = await startQuiz();
     at(8000);
     await answer(a, 1, 0);
-    expect((await host()).body.phase).toBe("question");
     await answer(b, 1, 1);
+    expect((await host()).body).toMatchObject({ phase: "question", answeredCount: 2 });
+    // The phones learn nothing about the answer before the reveal.
+    expect(JSON.stringify((await state(a)).body)).not.toMatch(/correctIndex|"correct"|"points"/);
+    vi.setSystemTime(deadline + 999);
+    expect((await host()).body.phase).toBe("question");
+    vi.setSystemTime(deadline + 1000);
     expect((await host()).body.phase).toBe("reveal");
+  });
+
+  it("the host can still end the timer early", async () => {
+    const [a] = await seat("amina");
+    await startQuiz();
+    at(8000);
+    await answer(a, 1, answerOf(1));
+    expect((await action("next")).body.phase).toBe("reveal");
   });
 
   it("plays a whole quiz to the podium with the right scores", async () => {
@@ -428,6 +447,7 @@ describe("playing", () => {
     await startQuiz();
     await action("auto_next", { value: true });
     await answer(pid, 1, 0);
+    await action("next"); // end the timer
     expect((await host()).body.phase).toBe("reveal");
     at(5000 + 6000);
     expect((await host()).body).toMatchObject({ phase: "top3", phaseEndsAt: T0 + 19_000 });
@@ -713,12 +733,18 @@ describe("Redis commands", () => {
     expect(redis.log).toEqual(["mget"]);
   });
 
-  it("an answer uses three commands", async () => {
+  it("an answer uses three commands, and the same answer again only one", async () => {
     const [pid] = await seat("amina", "sara");
     await startQuiz();
     redis.resetCount();
     await answer(pid, 1, 0);
-    expect(redis.log).toEqual(["mget", "hsetnx", "set"]);
+    expect(redis.log).toEqual(["mget", "hset", "set"]);
+    redis.resetCount();
+    await answer(pid, 1, 0);
+    expect(redis.log).toEqual(["mget"]);
+    redis.resetCount();
+    await answer(pid, 1, 2);
+    expect(redis.log).toEqual(["mget", "hset", "set"]);
   });
 
   it("a dashboard poll uses at most four commands when nothing changes", async () => {
@@ -742,6 +768,7 @@ describe("Redis commands", () => {
     const [pid] = await seat("amina");
     await startQuiz();
     await answer(pid, 1, 0);
+    await action("next"); // the reveal sets the expiry of the answers
     await host();
     for (const key of ["quiz:active", "quiz:game", "quiz:stats", `quiz:player:${pid}`, "quiz:players", "quiz:names", "quiz:answers:1", `quiz:answered:${pid}`]) {
       expect(redis.ttl(key), key).toBe(86_400);

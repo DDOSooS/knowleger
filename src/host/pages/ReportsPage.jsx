@@ -1,4 +1,4 @@
-import { dateTime, duration, formatNumber, percent } from "../../lib/format.js";
+import { dateTime, duration, formatNumber, percent, plural } from "../../lib/format.js";
 import Link from "../Link.jsx";
 import { navigate } from "../router.js";
 import Ring from "../stats/Ring.jsx";
@@ -76,7 +76,7 @@ export default function ReportsPage({ token, reportsKey }) {
                     <Link to={`/host/reports/${r.id}`} className="font-bold hover:text-leaf-300" onClick={(e) => e.stopPropagation()}>
                       {r.quizTitle}
                     </Link>
-                    <span className="block text-xs text-night-300">{r.questions} questions</span>
+                    <span className="block text-xs text-night-300">{plural(r.questions, "question")}</span>
                   </td>
                   <td className="py-3 pr-4 text-night-200">{dateTime(r.startedAt)}</td>
                   <td className="py-3 pr-4 text-right font-semibold tabular-nums">{formatNumber(r.players)}</td>

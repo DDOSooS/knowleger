@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { request } from "../../lib/api.js";
-import { dateTime, formatNumber, percent } from "../../lib/format.js";
+import { dateTime, percent, plural } from "../../lib/format.js";
 import Link from "../Link.jsx";
 import { useReports } from "../useReports.js";
 import { LINK, PRIMARY, SECONDARY } from "../buttons.js";
@@ -101,7 +101,7 @@ export default function QuizzesPage({ view, token, act, onEdit, onChanged, repor
               className={`flex flex-col rounded-3xl p-5 ring-1 ${selected ? "bg-linear-to-br from-leaf-500 to-leaf-800 ring-leaf-400/60" : "bg-linear-to-br from-night-800 to-night-850 ring-white/5"}`}
             >
               <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-night-950/30 px-2.5 py-1 text-xs font-bold tabular-nums">{formatNumber(quiz.count)} questions</span>
+                <span className="rounded-full bg-night-950/30 px-2.5 py-1 text-xs font-bold tabular-nums">{plural(quiz.count, "question")}</span>
                 <span className="rounded-full bg-night-950/30 px-2.5 py-1 text-xs font-bold tabular-nums">{quiz.seconds} s each</span>
                 <span className={`ml-auto rounded-full px-2.5 py-1 text-xs font-bold ${quiz.builtIn ? "bg-night-950/30 text-night-200" : "bg-leaf-200 text-night-950"}`}>
                   {quiz.builtIn ? "Built-in" : "Yours"}

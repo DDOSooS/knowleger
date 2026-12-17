@@ -12,7 +12,7 @@ Three levels: fast unit tests for the game logic, a load simulation against a de
 
 - [ ] `get_ready` becomes `question` after 5 s, with `startedAt` and `deadline = startedAt + seconds × 1000`.
 - [ ] `question` becomes `reveal` at the deadline (after the 500 ms answer grace and 500 ms settle time, see ARCHITECTURE.md).
-- [ ] `question` becomes `reveal` early when every **accepted** player has answered (pending players don't count).
+- [ ] `question` does not end early when every player has answered: it runs to the deadline, unless the admin clicks End timer.
 - [ ] `reveal` becomes `top3` after 6 s, or `podium` after the last question.
 - [ ] `top3` stays until `next`, or moves on after 8 s when `autoNext` is on.
 - [ ] Calling `tick` twice with the same `now` changes nothing the second time.
@@ -58,7 +58,8 @@ Run `QUIZ_KEY_PREFIX=quiz_test vercel dev` (or `npm run dev:local`, which needs 
 - [ ] A wrong sign-in returns `401`; admin endpoints and reports return `401` without a session.
 - [ ] The statistics are recorded at each reveal, and a report is kept when the game ends (the test deletes it).
 - [ ] `/api/state` never includes the correct answer during `question`.
-- [ ] A second answer to the same question is ignored.
+- [ ] A player can change their answer before the deadline; the latest answer and its time count, and the same answer again keeps the earlier time.
+- [ ] Nothing in `/api/state` or `/api/answer` says whether an answer is right before the reveal.
 - [ ] An answer after `deadline + 500 ms` returns `too_late`.
 - [ ] Importing an invalid file returns `422` with the error list; importing during a game doesn't change the game.
 
@@ -100,6 +101,7 @@ Use 2 or 3 real phones (iPhone and Android if possible) on the classroom Wi-Fi o
 - [ ] Join → see "Waiting for the host" → accept on the dashboard → phone moves to the lobby.
 - [ ] Reject a phone → it shows "Not accepted" → try another name.
 - [ ] Play 2 questions: one correct (🔥), one wrong (🤦 "Bruh."), one phone doesn't answer (😴).
+- [ ] On one phone, change the answer twice before the time is up: the last choice is the one scored, and no phone shows right or wrong before the timer ends, even when everyone has answered.
 - [ ] Top 3 appears between questions on both the projector and the phones.
 - [ ] Lock a phone for 20 seconds, unlock it: it catches up with the right screen and score.
 - [ ] Refresh a phone mid-game: same player, same score.

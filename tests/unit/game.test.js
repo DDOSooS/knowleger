@@ -68,23 +68,15 @@ describe("tick: phases", () => {
     expect(r.game.reveal).toEqual({ correctIndex: 0, counts: [0, 0, 0, 0] });
   });
 
-  it("question becomes reveal early when every accepted player has answered", () => {
-    const pending = player("omar", { status: "pending" });
-    const { game, players } = toQuestion([player("amina"), player("sara"), pending]);
+  it("a question runs to its deadline even when everyone has answered", () => {
+    const { game, players } = toQuestion([player("amina"), player("sara")]);
     const now = game.startedAt + 3000;
-    const one = { pamina: { choice: 0, at: now } };
-    expect(tick(game, now, { quiz, players, answers: one }).game.phase).toBe("question");
-
-    // Pending players don't count.
-    const both = { ...one, psara: { choice: 1, at: now } };
-    const r = tick(game, now, { quiz, players, answers: both });
+    const both = { pamina: { choice: 0, at: now }, psara: { choice: 1, at: now } };
+    expect(tick(game, now, { quiz, players, answers: both }).game.phase).toBe("question");
+    expect(isDue(game, game.deadline + 999)).toBe(false);
+    const r = tick(game, game.deadline + 1000, { quiz, players, answers: both });
     expect(r.game.phase).toBe("reveal");
     expect(r.game.reveal.counts).toEqual([1, 1, 0, 0]);
-  });
-
-  it("does not end a question early when nobody can answer", () => {
-    const { game } = toQuestion([player("amina")]);
-    expect(isDue(game, game.startedAt + 1000, { players: [], answers: {} })).toBe(false);
   });
 
   it("reveal becomes top3 after 6 s, or podium after the last question", () => {
@@ -205,9 +197,9 @@ describe("scoring and ranking", () => {
     expect(late).toMatchObject({ status: "accepted", score: 0, fromQ: 2 });
     const players = [...r.players, late];
 
-    // His answer to question 1 doesn't count, and he doesn't block the early end.
+    // His answer to question 1 doesn't count (the host ends the timer here).
     const answers = { pamina: { choice: 0, at: r.game.startedAt + 1000 }, pomar: { choice: 0, at: r.game.startedAt + 1000 } };
-    r = tick(r.game, r.game.startedAt + 2000, { quiz, players, answers });
+    r = tick(r.game, r.game.startedAt + 2000, { quiz, players, answers, command: "next" });
     expect(r.game.phase).toBe("reveal");
     expect(r.game.reveal.counts).toEqual([1, 0, 0, 0]);
     const omar = r.players.find((p) => p.name === "omar");

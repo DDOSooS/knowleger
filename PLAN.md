@@ -31,7 +31,7 @@ The current laptop version (Python `server.py` + React build) already has the sc
 
 - [x] `shared/validateQuestions.js` with unit tests.
 - [x] `server/game.js`: `tick`, scoring, ranking, `top3`, with unit tests (see TESTING.md).
-- [x] `server/store.js`: key names, `MGET` for player polls, `HSETNX` for answers and names, the tick lock, 24-hour expiry.
+- [x] `server/store.js`: key names, `MGET` for player polls, `HSET` for answers (players can change them until the deadline), `HSETNX` for names, the tick lock, 24-hour expiry.
 - [x] `server/routes.js`: every endpoint in API.md, admin password check, error codes, `serverNow` in every response.
 - [x] Create the game at the first request, with the first built-in quiz selected.
 - [x] Quiz library: `GET`/`PUT`/`DELETE /api/host/quiz`, import with `POST /api/host/questions`; saved quizzes don't expire, and a game plays a copy taken at `start`.

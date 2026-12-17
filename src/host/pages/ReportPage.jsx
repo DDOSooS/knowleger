@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Avatar from "../../components/Avatar.jsx";
 import { request } from "../../lib/api.js";
-import { dateTime, duration, formatNumber } from "../../lib/format.js";
+import { dateTime, duration, formatNumber, plural } from "../../lib/format.js";
 import Link from "../Link.jsx";
 import { navigate } from "../router.js";
 import KpiBand from "../stats/KpiBand.jsx";
@@ -79,7 +79,7 @@ export default function ReportPage({ id, token }) {
             <span className={CHIP}>{dateTime(report.startedAt)}</span>
             <span className={CHIP}>{minutes} min</span>
             <span className={CHIP}>
-              {report.questions.length} of {report.total} questions
+              {report.questions.length} of {plural(report.total, "question")}
             </span>
             <span className={CHIP}>{report.seconds} s per question</span>
           </div>

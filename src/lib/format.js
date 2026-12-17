@@ -25,6 +25,11 @@ export function secondsLeft(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
+// 1 → "1 question"; 12 → "12 questions".
+export function plural(n, word) {
+  return `${formatNumber(n)} ${n === 1 ? word : `${word}s`}`;
+}
+
 // 0.55 → "55%"; null → "–".
 export function percent(fraction) {
   return fraction === null || fraction === undefined ? "–" : `${Math.round(fraction * 100)}%`;
