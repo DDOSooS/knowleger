@@ -1,0 +1,136 @@
+{
+  "seconds_per_question": 40,
+  "quizzes": {
+    "quiz1": {
+      "title": "Quiz 1: Data types, variables, and conditionals",
+      "questions": [
+        {
+          "id": "q1_01",
+          "section": "Data types",
+          "question": "What is the type of 3.0?",
+          "options": [
+            "int",
+            "float",
+            "str",
+            "bool"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q1_02",
+          "section": "Data types",
+          "question": "What does this code print?",
+          "code": "print(\"5\" + \"5\")",
+          "options": [
+            "10",
+            "55",
+            "5 + 5",
+            "An error"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q1_03",
+          "section": "Data types",
+          "question": "Which collection removes duplicate values automatically?",
+          "options": [
+            "list",
+            "tuple",
+            "set",
+            "dict"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "q1_04",
+          "section": "Data types",
+          "question": "What does this code print?",
+          "code": "prices = [10, 20, 30, 40]\nprint(prices[-1])",
+          "options": [
+            "10",
+            "30",
+            "40",
+            "An error"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "q1_05",
+          "section": "Variables",
+          "question": "Which one is a valid variable name?",
+          "options": [
+            "2nd_sale",
+            "unit-price",
+            "unit_price",
+            "unit price"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "q1_06",
+          "section": "Variables",
+          "question": "What does this code print?",
+          "code": "x = 10\nx += 5\nx = x * 2\nprint(x)",
+          "options": [
+            "15",
+            "20",
+            "30",
+            "25"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "q1_07",
+          "section": "Conditionals",
+          "question": "What does this code print?",
+          "code": "p = 0.003\nif p < 0.05:\n    print(\"Significant\")\nelif p < 0.01:\n    print(\"Highly significant\")\nelse:\n    print(\"Not significant\")",
+          "options": [
+            "Significant",
+            "Highly significant",
+            "Not significant",
+            "Nothing"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "q1_08",
+          "section": "Conditionals",
+          "question": "Which value counts as False in an if statement?",
+          "options": [
+            "\"0\"",
+            "[0]",
+            "0",
+            "\"False\""
+          ],
+          "answer": 2
+        },
+        {
+          "id": "q1_09",
+          "section": "Conditionals",
+          "question": "What does this code print?",
+          "code": "price = 120\nprint(price < 100 or price == 120)",
+          "options": [
+            "True",
+            "False",
+            "120",
+            "An error"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "q1_10",
+          "section": "Conditionals",
+          "question": "What does this code print?",
+          "code": "stock = 0\nstatus = \"in stock\" if stock > 0 else \"sold out\"\nprint(status)",
+          "options": [
+            "in stock",
+            "sold out",
+            "0",
+            "An error"
+          ],
+          "answer": 1
+        }
+      ]
+    }
+  }
+}

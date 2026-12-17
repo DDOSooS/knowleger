@@ -1,0 +1,203 @@
+{
+  "seconds_per_question": 40,
+  "quizzes": {
+    "quiz2_no_imports": {
+      "title": "Quiz 2: Python fundamentals (without imports)",
+      "questions": [
+        {
+          "id": "q2_01",
+          "section": "Data types",
+          "question": "What does this code print?",
+          "code": "print(type(True).__name__)",
+          "options": [
+            "str",
+            "int",
+            "bool",
+            "NoneType"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "q2_02",
+          "section": "Data types",
+          "question": "What does this code print?",
+          "code": "sale = {\"product\": \"Mouse\", \"qty\": 3}\nprint(sale[\"qty\"] * 2)",
+          "options": [
+            "6",
+            "33",
+            "qtyqty",
+            "An error"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "q2_03",
+          "section": "Variables",
+          "question": "What does this code print?",
+          "code": "price = 1234.5\nprint(f\"${price:,.2f}\")",
+          "options": [
+            "$1234.5",
+            "$1,234.50",
+            "$1,234.5",
+            "$1234.50"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_04",
+          "section": "Variables",
+          "question": "Which error do you get when you use a variable before assigning it?",
+          "options": [
+            "TypeError",
+            "NameError",
+            "SyntaxError",
+            "ValueError"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_05",
+          "section": "Conditionals",
+          "question": "What does this code print?",
+          "code": "score = 85\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelse:\n    print(\"F\")",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "F"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_06",
+          "section": "Conditionals",
+          "question": "What does this code print?",
+          "code": "print(not (5 > 3))",
+          "options": [
+            "True",
+            "False",
+            "5",
+            "An error"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_07",
+          "section": "Loops",
+          "question": "What does this code print?",
+          "code": "total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",
+          "options": [
+            "10",
+            "15",
+            "4",
+            "5"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "q2_08",
+          "section": "Loops",
+          "question": "How many times does this code print \"hi\"?",
+          "code": "for i in range(3):\n    print(\"hi\")",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "0"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_09",
+          "section": "Loops",
+          "question": "What does this code print?",
+          "code": "for n in [3, 8, 12, 5]:\n    if n > 5:\n        print(n)\n        break",
+          "options": [
+            "8",
+            "8 then 12",
+            "12",
+            "3"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "q2_10",
+          "section": "Functions",
+          "question": "What does this code print?",
+          "code": "def show(a, b):\n    print(a + b)\n\nx = show(2, 3)\nprint(x)",
+          "options": [
+            "5",
+            "5 then None",
+            "None",
+            "An error"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_11",
+          "section": "Functions",
+          "question": "What does this code print?",
+          "code": "def with_tax(price, rate=0.5):\n    return price * (1 + rate)\n\nprint(with_tax(100))",
+          "options": [
+            "100",
+            "150.0",
+            "50.0",
+            "An error"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_12",
+          "section": "Functions",
+          "question": "What does this code print?",
+          "code": "def min_max(v):\n    return min(v), max(v)\n\nresult = min_max([4, 9, 1])\nprint(type(result).__name__)",
+          "options": [
+            "list",
+            "tuple",
+            "dict",
+            "int"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_13",
+          "section": "Nested functions",
+          "question": "What does this code print?",
+          "code": "def make_multiplier(factor):\n    def multiply(x):\n        return x * factor\n    return multiply\n\ntriple = make_multiplier(3)\nprint(triple(4))",
+          "options": [
+            "7",
+            "12",
+            "34",
+            "An error"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_14",
+          "section": "Nested functions",
+          "question": "What is a closure?",
+          "options": [
+            "A function that closes the program",
+            "An inner function that remembers variables from its outer function",
+            "A loop that stops with break",
+            "A function with no return statement"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "q2_15",
+          "section": "Nested functions",
+          "question": "What does this code print?",
+          "code": "names = [\"Laptop\", \"Pen\", \"Mouse\"]\nprint(sorted(names, key=lambda n: len(n)))",
+          "options": [
+            "['Laptop', 'Mouse', 'Pen']",
+            "['Pen', 'Mouse', 'Laptop']",
+            "['Laptop', 'Pen', 'Mouse']",
+            "An error"
+          ],
+          "answer": 1
+        }
+      ]
+    }
+  }
+}
